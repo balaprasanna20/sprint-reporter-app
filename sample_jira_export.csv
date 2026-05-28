@@ -1,0 +1,81 @@
+Issue Key,Summary,Assignee,Manager Name,Status,Priority,Story Points,Epic Link,Sprint,Project,Created,Due Date,Resolved
+PROJ-1000,Task 1: Implement feature for Reporting,Diana Paul,Arjun Sharma,In Progress,High,5,Dashboard,Sprint 1,Sprint Demo Project,2024-04-01,2024-04-07,
+PROJ-1001,Task 2: Implement feature for API Gateway,Fiona Das,Priya Iyer,In Progress,High,5,No Epic,Sprint 2,Sprint Demo Project,2024-04-29,2024-05-16,
+PROJ-1002,Task 3: Implement feature for Auth Module,Fiona Das,Priya Iyer,To Do,Low,13,Auth Module,Sprint 3,Sprint Demo Project,2024-03-16,2024-04-08,
+PROJ-1003,Task 4: Implement feature for No Epic,Ethan Nair,Arjun Sharma,Closed,Low,8,Reporting,Sprint 1,Sprint Demo Project,2024-04-15,2024-05-03,2024-05-05
+PROJ-1004,Task 5: Implement feature for API Gateway,Ethan Nair,Priya Iyer,Done,Medium,5,API Gateway,Sprint 1,Sprint Demo Project,2024-04-16,2024-04-26,2024-04-26
+PROJ-1005,Task 6: Implement feature for No Epic,Alice Chen,Arjun Sharma,Done,Medium,13,Reporting,Sprint 2,Sprint Demo Project,2024-01-27,2024-02-20,2024-02-22
+PROJ-1006,Task 7: Implement feature for API Gateway,Hannah Singh,Arjun Sharma,In Progress,Medium,13,Auth Module,Sprint 2,Sprint Demo Project,2024-04-01,2024-04-28,
+PROJ-1007,Task 8: Implement feature for No Epic,George Matthew,Priya Iyer,To Do,Medium,13,No Epic,Sprint 2,Sprint Demo Project,2024-02-28,2024-03-19,
+PROJ-1008,Task 9: Implement feature for No Epic,Ethan Nair,Priya Iyer,To Do,Critical,2,Auth Module,Sprint 2,Sprint Demo Project,2024-05-13,2024-06-11,
+PROJ-1009,Task 10: Implement feature for Dashboard,Hannah Singh,Priya Iyer,In Progress,Critical,2,Auth Module,Sprint 1,Sprint Demo Project,2024-02-28,2024-03-11,
+PROJ-1010,Task 11: Implement feature for Auth Module,Bob Kumar,Priya Iyer,To Do,Medium,3,Auth Module,Sprint 2,Sprint Demo Project,2024-03-18,2024-04-17,
+PROJ-1011,Task 12: Implement feature for API Gateway,Ethan Nair,Priya Iyer,In Progress,Low,3,No Epic,Sprint 2,Sprint Demo Project,2024-05-13,2024-06-09,
+PROJ-1012,Task 13: Implement feature for API Gateway,Hannah Singh,Arjun Sharma,Done,Medium,2,No Epic,Sprint 1,Sprint Demo Project,2024-04-05,2024-04-13,2024-04-14
+PROJ-1013,Task 14: Implement feature for Reporting,Bob Kumar,Priya Iyer,To Do,High,3,No Epic,Sprint 2,Sprint Demo Project,2024-05-18,2024-06-15,
+PROJ-1014,Task 15: Implement feature for API Gateway,Fiona Das,Arjun Sharma,To Do,Low,3,API Gateway,Sprint 2,Sprint Demo Project,2024-05-13,2024-05-23,
+PROJ-1015,Task 16: Implement feature for Reporting,George Matthew,Priya Iyer,In Progress,Medium,5,API Gateway,Sprint 3,Sprint Demo Project,2024-02-24,2024-02-29,
+PROJ-1016,Task 17: Implement feature for API Gateway,Diana Paul,Arjun Sharma,Done,Critical,5,API Gateway,Sprint 3,Sprint Demo Project,2024-04-21,2024-05-04,2024-05-05
+PROJ-1017,Task 18: Implement feature for Reporting,Diana Paul,Priya Iyer,To Do,Medium,13,API Gateway,Sprint 1,Sprint Demo Project,2024-05-01,2024-05-09,
+PROJ-1018,Task 19: Implement feature for API Gateway,Alice Chen,Arjun Sharma,Done,Medium,13,No Epic,Sprint 3,Sprint Demo Project,2024-01-23,2024-02-12,2024-02-14
+PROJ-1019,Task 20: Implement feature for Reporting,Fiona Das,Priya Iyer,To Do,Low,1,Reporting,Sprint 1,Sprint Demo Project,2024-04-15,2024-04-23,
+PROJ-1020,Task 21: Implement feature for Reporting,George Matthew,Arjun Sharma,Done,Critical,8,Dashboard,Sprint 1,Sprint Demo Project,2024-04-21,2024-04-27,2024-04-27
+PROJ-1021,Task 22: Implement feature for Auth Module,Alice Chen,Priya Iyer,Closed,High,13,Reporting,Sprint 2,Sprint Demo Project,2024-03-08,2024-03-17,2024-03-16
+PROJ-1022,Task 23: Implement feature for Auth Module,Charlie Raj,Priya Iyer,Resolved,High,1,Auth Module,Sprint 3,Sprint Demo Project,2024-01-02,2024-01-24,2024-01-23
+PROJ-1023,Task 24: Implement feature for Auth Module,Charlie Raj,Priya Iyer,In Progress,High,8,Reporting,Sprint 1,Sprint Demo Project,2024-04-26,2024-05-18,
+PROJ-1024,Task 25: Implement feature for Auth Module,Hannah Singh,Arjun Sharma,In Progress,Low,1,Auth Module,Sprint 1,Sprint Demo Project,2024-04-20,2024-05-05,
+PROJ-1025,Task 26: Implement feature for No Epic,George Matthew,Arjun Sharma,Done,Critical,2,Reporting,Sprint 3,Sprint Demo Project,2024-04-19,2024-05-14,2024-05-17
+PROJ-1026,Task 27: Implement feature for Auth Module,Diana Paul,Priya Iyer,To Do,Critical,1,Dashboard,Sprint 1,Sprint Demo Project,2024-01-31,2024-02-12,
+PROJ-1027,Task 28: Implement feature for API Gateway,Charlie Raj,Arjun Sharma,To Do,Medium,13,API Gateway,Sprint 3,Sprint Demo Project,2024-05-08,2024-05-16,
+PROJ-1028,Task 29: Implement feature for No Epic,Charlie Raj,Priya Iyer,In Progress,Medium,13,No Epic,Sprint 2,Sprint Demo Project,2024-04-07,2024-04-24,
+PROJ-1029,Task 30: Implement feature for Auth Module,Fiona Das,Priya Iyer,Resolved,Medium,1,Dashboard,Sprint 2,Sprint Demo Project,2024-01-30,2024-02-06,2024-02-11
+PROJ-1030,Task 31: Implement feature for Auth Module,Alice Chen,Arjun Sharma,Closed,High,3,Auth Module,Sprint 3,Sprint Demo Project,2024-01-26,2024-02-25,2024-02-23
+PROJ-1031,Task 32: Implement feature for Reporting,Ethan Nair,Arjun Sharma,In Progress,Low,1,No Epic,Sprint 1,Sprint Demo Project,2024-02-15,2024-02-29,
+PROJ-1032,Task 33: Implement feature for Auth Module,George Matthew,Arjun Sharma,Done,Medium,3,API Gateway,Sprint 3,Sprint Demo Project,2024-03-31,2024-04-27,2024-04-27
+PROJ-1033,Task 34: Implement feature for Reporting,Alice Chen,Priya Iyer,In Progress,Medium,5,Reporting,Sprint 1,Sprint Demo Project,2024-01-21,2024-02-11,
+PROJ-1034,Task 35: Implement feature for API Gateway,Alice Chen,Priya Iyer,Done,Critical,8,API Gateway,Sprint 1,Sprint Demo Project,2024-01-23,2024-02-11,2024-02-16
+PROJ-1035,Task 36: Implement feature for Reporting,Hannah Singh,Priya Iyer,To Do,Low,3,Auth Module,Sprint 3,Sprint Demo Project,2024-02-25,2024-03-18,
+PROJ-1036,Task 37: Implement feature for API Gateway,Alice Chen,Priya Iyer,Done,Critical,13,API Gateway,Sprint 3,Sprint Demo Project,2024-03-09,2024-04-05,2024-04-08
+PROJ-1037,Task 38: Implement feature for Auth Module,Hannah Singh,Priya Iyer,In Progress,High,5,Reporting,Sprint 3,Sprint Demo Project,2024-05-05,2024-05-24,
+PROJ-1038,Task 39: Implement feature for Auth Module,Hannah Singh,Priya Iyer,Resolved,Medium,5,Reporting,Sprint 2,Sprint Demo Project,2024-01-17,2024-02-16,2024-02-15
+PROJ-1039,Task 40: Implement feature for Dashboard,Alice Chen,Priya Iyer,To Do,Critical,2,Reporting,Sprint 2,Sprint Demo Project,2024-03-05,2024-03-17,
+PROJ-1040,Task 41: Implement feature for No Epic,Bob Kumar,Priya Iyer,In Progress,High,5,No Epic,Sprint 1,Sprint Demo Project,2024-04-23,2024-05-17,
+PROJ-1041,Task 42: Implement feature for No Epic,Bob Kumar,Priya Iyer,To Do,Medium,5,Dashboard,Sprint 2,Sprint Demo Project,2024-02-14,2024-02-24,
+PROJ-1042,Task 43: Implement feature for Reporting,George Matthew,Priya Iyer,Closed,High,8,Dashboard,Sprint 2,Sprint Demo Project,2024-02-01,2024-02-08,2024-02-13
+PROJ-1043,Task 44: Implement feature for API Gateway,Hannah Singh,Arjun Sharma,Done,Low,2,Reporting,Sprint 2,Sprint Demo Project,2024-05-16,2024-06-12,2024-06-16
+PROJ-1044,Task 45: Implement feature for Dashboard,Charlie Raj,Priya Iyer,Closed,Medium,8,API Gateway,Sprint 1,Sprint Demo Project,2024-04-26,2024-05-13,2024-05-17
+PROJ-1045,Task 46: Implement feature for API Gateway,Diana Paul,Arjun Sharma,In Progress,High,13,Reporting,Sprint 3,Sprint Demo Project,2024-03-02,2024-03-14,
+PROJ-1046,Task 47: Implement feature for Dashboard,Bob Kumar,Arjun Sharma,Resolved,Critical,2,Reporting,Sprint 2,Sprint Demo Project,2024-03-01,2024-03-23,2024-03-25
+PROJ-1047,Task 48: Implement feature for No Epic,George Matthew,Arjun Sharma,Resolved,Medium,13,Reporting,Sprint 1,Sprint Demo Project,2024-05-26,2024-06-17,2024-06-19
+PROJ-1048,Task 49: Implement feature for Auth Module,Ethan Nair,Priya Iyer,Closed,Low,13,API Gateway,Sprint 2,Sprint Demo Project,2024-03-19,2024-04-16,2024-04-18
+PROJ-1049,Task 50: Implement feature for Reporting,Alice Chen,Priya Iyer,To Do,High,13,Auth Module,Sprint 1,Sprint Demo Project,2024-01-26,2024-02-15,
+PROJ-1050,Task 51: Implement feature for API Gateway,Alice Chen,Arjun Sharma,To Do,High,2,API Gateway,Sprint 2,Sprint Demo Project,2024-02-13,2024-02-26,
+PROJ-1051,Task 52: Implement feature for Reporting,Ethan Nair,Arjun Sharma,Closed,High,5,Auth Module,Sprint 2,Sprint Demo Project,2024-04-24,2024-05-19,2024-05-23
+PROJ-1052,Task 53: Implement feature for Reporting,Bob Kumar,Priya Iyer,Done,Medium,1,No Epic,Sprint 2,Sprint Demo Project,2024-02-13,2024-03-09,2024-03-13
+PROJ-1053,Task 54: Implement feature for No Epic,Diana Paul,Priya Iyer,Done,Critical,1,API Gateway,Sprint 3,Sprint Demo Project,2024-04-20,2024-04-27,2024-04-27
+PROJ-1054,Task 55: Implement feature for Dashboard,Diana Paul,Arjun Sharma,To Do,Medium,2,No Epic,Sprint 3,Sprint Demo Project,2024-03-19,2024-03-29,
+PROJ-1055,Task 56: Implement feature for API Gateway,Charlie Raj,Priya Iyer,To Do,High,3,Auth Module,Sprint 2,Sprint Demo Project,2024-04-17,2024-05-15,
+PROJ-1056,Task 57: Implement feature for No Epic,Hannah Singh,Priya Iyer,Closed,High,1,API Gateway,Sprint 3,Sprint Demo Project,2024-02-18,2024-03-04,2024-03-04
+PROJ-1057,Task 58: Implement feature for No Epic,Hannah Singh,Arjun Sharma,Done,Low,5,Dashboard,Sprint 2,Sprint Demo Project,2024-02-02,2024-02-13,2024-02-17
+PROJ-1058,Task 59: Implement feature for Dashboard,Fiona Das,Priya Iyer,Done,Low,1,Dashboard,Sprint 1,Sprint Demo Project,2024-04-17,2024-05-11,2024-05-10
+PROJ-1059,Task 60: Implement feature for API Gateway,Ethan Nair,Priya Iyer,Resolved,High,5,Reporting,Sprint 2,Sprint Demo Project,2024-02-06,2024-02-28,2024-02-28
+PROJ-1060,Task 61: Implement feature for No Epic,Fiona Das,Arjun Sharma,Resolved,Low,13,API Gateway,Sprint 1,Sprint Demo Project,2024-02-27,2024-03-16,2024-03-17
+PROJ-1061,Task 62: Implement feature for Auth Module,Fiona Das,Arjun Sharma,Done,Medium,13,Reporting,Sprint 1,Sprint Demo Project,2024-05-01,2024-05-09,2024-05-08
+PROJ-1062,Task 63: Implement feature for No Epic,Fiona Das,Priya Iyer,In Progress,Low,1,Dashboard,Sprint 1,Sprint Demo Project,2024-03-11,2024-04-07,
+PROJ-1063,Task 64: Implement feature for No Epic,Hannah Singh,Arjun Sharma,Done,High,2,Dashboard,Sprint 1,Sprint Demo Project,2024-03-11,2024-04-04,2024-04-04
+PROJ-1064,Task 65: Implement feature for Dashboard,Ethan Nair,Priya Iyer,To Do,High,2,Dashboard,Sprint 3,Sprint Demo Project,2024-01-14,2024-02-01,
+PROJ-1065,Task 66: Implement feature for Dashboard,George Matthew,Priya Iyer,In Progress,High,5,Reporting,Sprint 3,Sprint Demo Project,2024-05-06,2024-05-24,
+PROJ-1066,Task 67: Implement feature for Reporting,Alice Chen,Priya Iyer,In Progress,Critical,8,API Gateway,Sprint 3,Sprint Demo Project,2024-01-14,2024-02-09,
+PROJ-1067,Task 68: Implement feature for Dashboard,Hannah Singh,Priya Iyer,To Do,Low,1,Auth Module,Sprint 1,Sprint Demo Project,2024-04-01,2024-04-06,
+PROJ-1068,Task 69: Implement feature for Reporting,Alice Chen,Arjun Sharma,Done,Medium,5,Auth Module,Sprint 2,Sprint Demo Project,2024-02-24,2024-03-16,2024-03-17
+PROJ-1069,Task 70: Implement feature for Dashboard,Alice Chen,Arjun Sharma,In Progress,High,8,No Epic,Sprint 2,Sprint Demo Project,2024-02-20,2024-03-08,
+PROJ-1070,Task 71: Implement feature for No Epic,Alice Chen,Priya Iyer,To Do,High,2,No Epic,Sprint 1,Sprint Demo Project,2024-04-15,2024-04-21,
+PROJ-1071,Task 72: Implement feature for Dashboard,Hannah Singh,Priya Iyer,Done,Low,1,Dashboard,Sprint 2,Sprint Demo Project,2024-01-27,2024-02-07,2024-02-05
+PROJ-1072,Task 73: Implement feature for API Gateway,Charlie Raj,Priya Iyer,Closed,High,13,Reporting,Sprint 1,Sprint Demo Project,2024-03-25,2024-04-15,2024-04-19
+PROJ-1073,Task 74: Implement feature for Reporting,George Matthew,Arjun Sharma,In Progress,Critical,5,Reporting,Sprint 1,Sprint Demo Project,2024-05-03,2024-05-11,
+PROJ-1074,Task 75: Implement feature for Dashboard,Charlie Raj,Priya Iyer,In Progress,High,8,Reporting,Sprint 1,Sprint Demo Project,2024-05-06,2024-06-03,
+PROJ-1075,Task 76: Implement feature for Auth Module,Bob Kumar,Priya Iyer,To Do,Medium,13,Dashboard,Sprint 1,Sprint Demo Project,2024-02-01,2024-02-07,
+PROJ-1076,Task 77: Implement feature for No Epic,Hannah Singh,Priya Iyer,Closed,Low,1,Reporting,Sprint 3,Sprint Demo Project,2024-01-18,2024-02-09,2024-02-07
+PROJ-1077,Task 78: Implement feature for Auth Module,Charlie Raj,Priya Iyer,In Progress,High,5,Auth Module,Sprint 2,Sprint Demo Project,2024-03-26,2024-04-04,
+PROJ-1078,Task 79: Implement feature for No Epic,Fiona Das,Priya Iyer,Closed,High,1,No Epic,Sprint 2,Sprint Demo Project,2024-02-19,2024-02-26,2024-02-26
+PROJ-1079,Task 80: Implement feature for Auth Module,Ethan Nair,Arjun Sharma,Resolved,High,13,Auth Module,Sprint 1,Sprint Demo Project,2024-02-13,2024-03-09,2024-03-13

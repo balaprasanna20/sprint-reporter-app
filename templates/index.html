@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI-Powered Jira Sprint Performance Automation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0D1117;
+    --panel:   #161B22;
+    --panel2:  #1C2128;
+    --border:  #30363D;
+    --blue:    #2563EB;
+    --blue-l:  #3B82F6;
+    --cyan:    #06B6D4;
+    --green:   #10B981;
+    --red:     #EF4444;
+    --amber:   #F59E0B;
+    --white:   #FFFFFF;
+    --light:   #E6EDF3;
+    --grey:    #8B949E;
+    --mono:    'JetBrains Mono', monospace;
+    --sans:    'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--light); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 34px; height: 34px; background: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; border-radius: 6px;
+  }
+  .logo-text { font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; color: var(--white); }
+  .logo-sub  { font-size: 0.65rem; color: var(--grey); letter-spacing: 0.08em; text-transform: uppercase; }
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 18px; border-radius: 6px; border: none;
+    font-family: var(--sans); font-weight: 600; font-size: 0.82rem;
+    cursor: pointer; transition: all 0.18s ease; letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .btn-primary  { background: var(--blue); color: #fff; }
+  .btn-primary:hover  { background: var(--blue-l); transform: translateY(-1px); }
+  .btn-green    { background: var(--green); color: #fff; }
+  .btn-green:hover    { background: #059669; transform: translateY(-1px); }
+  .btn-cyan     { background: var(--cyan); color: #0f172a; }
+  .btn-cyan:hover     { background: #22d3ee; transform: translateY(-1px); }
+  .btn-outline  { background: transparent; color: var(--grey); border: 1px solid var(--border); }
+  .btn-outline:hover  { background: var(--panel2); color: var(--light); }
+  .btn-red      { background: var(--red); color: #fff; }
+  .btn-red:hover      { background: #dc2626; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+  .btn .icon    { font-size: 1rem; }
+
+  /* ── Main layout ── */
+  .main { display: flex; min-height: calc(100vh - 60px); }
+  .sidebar {
+    width: 280px; min-width: 280px;
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 1.2rem;
+  }
+  .content { flex: 1; padding: 1.5rem 2rem; overflow-y: auto; }
+
+  /* ── Upload zone ── */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 1.5rem 1rem; text-align: center; cursor: pointer;
+    transition: all 0.2s ease; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--blue); background: rgba(37,99,235,0.06);
+  }
+  .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-zone .uz-label { font-size: 0.8rem; color: var(--grey); line-height: 1.5; }
+  .upload-zone .uz-label b { color: var(--blue); }
+  #fileInput { display: none; }
+  .file-badge {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font-size: 0.75rem;
+    color: var(--grey); display: none; align-items: center; gap: 8px;
+  }
+  .file-badge.show { display: flex; }
+  .file-badge .fb-name { color: var(--cyan); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── Sidebar section ── */
+  .sb-section { display: flex; flex-direction: column; gap: 8px; }
+  .sb-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); font-weight: 700; }
+  .sb-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* ── Status badge ── */
+  .status-bar {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; font-size: 0.75rem; color: var(--grey);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grey); flex-shrink: 0; }
+  .status-dot.ready  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+  .status-dot.error  { background: var(--red); }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  /* ── KPI cards ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .kpi-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.2rem;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.blue::before  { background: var(--blue); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.red::before   { background: var(--red); }
+  .kpi-card.cyan::before  { background: var(--cyan); }
+  .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--grey); margin-bottom: 6px; font-weight: 700; }
+  .kpi-value { font-family: var(--mono); font-size: 2rem; font-weight: 700; line-height: 1; }
+  .kpi-sub   { font-size: 0.7rem; color: var(--grey); margin-top: 4px; }
+  .kpi-card.blue  .kpi-value { color: var(--blue-l); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.amber .kpi-value { color: var(--amber); }
+  .kpi-card.red   .kpi-value { color: var(--red); }
+  .kpi-card.cyan  .kpi-value { color: var(--cyan); }
+
+  /* ── Section headers ── */
+  .section-hdr {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1rem; margin-top: 1.5rem;
+  }
+  .section-hdr h2 { font-size: 1rem; font-weight: 700; color: var(--white); letter-spacing: 0.03em; }
+  .section-hdr .sh-line { flex: 1; height: 1px; background: var(--border); }
+  .section-hdr .sh-tag { font-size: 0.65rem; font-family: var(--mono); color: var(--cyan); background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); padding: 2px 8px; border-radius: 20px; }
+
+  /* ── Charts grid ── */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 1.5rem; }
+  .chart-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem;
+  }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-title { font-size: 0.78rem; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .chart-canvas-wrap { position: relative; height: 220px; }
+  .chart-canvas-wrap.tall { height: 280px; }
+
+  /* ── Tables ── */
+  .table-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  thead tr { background: var(--blue); }
+  thead th { padding: 10px 12px; text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:nth-child(even) { background: var(--panel2); }
+  tbody tr:hover { background: rgba(37,99,235,0.07); }
+  tbody td { padding: 9px 12px; color: var(--light); white-space: nowrap; }
+  .util-badge {
+    display: inline-flex; padding: 2px 8px; border-radius: 20px;
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  }
+  .util-high   { background: rgba(16,185,129,0.15); color: var(--green); }
+  .util-medium { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .util-low    { background: rgba(239,68,68,0.15); color: var(--red); }
+  .tag { display: inline-flex; padding: 2px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 600; }
+  .tag-done { background: rgba(16,185,129,0.15); color: var(--green); }
+  .tag-prog { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .tag-pend { background: rgba(239,68,68,0.12); color: var(--red); }
+
+  /* ── Welcome / drop state ── */
+  #welcomeState {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 60vh; gap: 1rem; text-align: center; color: var(--grey);
+  }
+  .welcome-graphic { font-size: 5rem; line-height: 1; }
+  .welcome-title { font-size: 1.5rem; font-weight: 800; color: var(--white); }
+  .welcome-sub { font-size: 0.9rem; color: var(--grey); max-width: 420px; line-height: 1.6; }
+  .step-list { display: flex; gap: 1.5rem; margin-top: 1rem; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; }
+  .step-text { font-size: 0.72rem; color: var(--grey); max-width: 80px; line-height: 1.4; }
+
+  /* ── Dashboard ── */
+  #dashboardState { display: none; }
+
+  /* ── Progress mini bars ── */
+  .mini-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .mini-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; font-size: 0.82rem; color: var(--light);
+    display: flex; align-items: center; gap: 10px; min-width: 240px;
+    transform: translateY(80px); opacity: 0; transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast .toast-icon { font-size: 1.1rem; }
+
+  /* ── Alert banner ── */
+  .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 1rem; display: none; }
+  .alert.show { display: block; }
+  .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .alert-info  { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.25); color: var(--cyan); }
+  .alert-warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.28); color: var(--amber); line-height: 1.6; }
+
+  /* ── Output info ── */
+  .output-info {
+    background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px; padding: 10px 12px; font-size: 0.75rem; color: var(--grey);
+    display: none;
+  }
+  .output-info.show { display: block; }
+  .output-info b { color: var(--green); }
+
+  /* ── Column mapper ── */
+  .col-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .col-chip { padding: 3px 8px; border-radius: 4px; font-family: var(--mono); font-size: 0.65rem; background: var(--panel2); border: 1px solid var(--border); color: var(--grey); }
+  .col-chip.mapped { background: rgba(37,99,235,0.1); border-color: var(--blue); color: var(--blue-l); }
+
+  /* ── Needs attention banner ── */
+  .attention-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .attention-card {
+    background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px; padding: 12px;
+  }
+  .attention-card .ac-name { font-weight: 700; font-size: 0.85rem; color: var(--light); margin-bottom: 4px; }
+  .attention-card .ac-util { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: var(--red); }
+  .attention-card .ac-sub { font-size: 0.7rem; color: var(--grey); }
+
+  /* Black workspace finish */
+  :root {
+    --bg: #000000;
+    --panel: rgba(8, 8, 8, 0.94);
+    --panel2: rgba(17, 17, 17, 0.95);
+    --border: rgba(255, 255, 255, 0.12);
+    --blue: #272727;
+    --blue-l: #ffffff;
+    --cyan: #d5d5d5;
+    --green: #2cdaa0;
+    --red: #ff6072;
+    --amber: #f8bc55;
+    --white: #ffffff;
+    --light: #ececec;
+    --grey: #969696;
+    --sans: 'Inter', Arial, sans-serif;
+    --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.36);
+  }
+  body {
+    background:
+      radial-gradient(circle at 78% -10%, rgba(255, 255, 255, 0.055), transparent 34rem),
+      linear-gradient(145deg, #000000 0%, #050505 48%, #000000 100%);
+    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.01em;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse at top, black 15%, transparent 74%);
+  }
+  .topbar {
+    height: 72px;
+    padding: 0 2.25rem;
+    background: rgba(0, 0, 0, 0.84);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.025), 0 12px 36px rgba(0, 0, 0, 0.16);
+  }
+  .logo { gap: 13px; }
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #252525, #090909);
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  }
+  .logo-text { font-size: 1.02rem; letter-spacing: -0.02em; font-weight: 700; }
+  .logo-sub { margin-top: 3px; letter-spacing: 0.16em; color: #777; font-weight: 600; }
+  .topbar-right { gap: 9px; }
+  .btn {
+    min-height: 40px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    letter-spacing: -0.005em;
+    font-size: 0.79rem;
+    border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .btn-primary { background: linear-gradient(145deg, #292929, #111); border-color: rgba(255,255,255,.18); box-shadow: 0 9px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,.15); }
+  .btn-primary:hover { background: linear-gradient(145deg, #393939, #181818); box-shadow: 0 14px 25px rgba(0,0,0,.48); }
+  .btn-green, .btn-cyan { background: linear-gradient(145deg, #292929, #101010); border-color: rgba(255,255,255,.14); color: var(--white); }
+  .btn-green:hover, .btn-cyan:hover { background: linear-gradient(145deg, #3a3a3a, #171717); }
+  .btn-outline {
+    background: rgba(12, 12, 12, 0.86);
+    border-color: var(--border);
+    color: #aebbd0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .btn-outline:hover { background: rgba(29, 29, 29, .92); border-color: rgba(255,255,255,.27); }
+  .main { min-height: calc(100vh - 72px); }
+  .sidebar {
+    width: 294px;
+    min-width: 294px;
+    padding: 1.7rem 1.15rem;
+    gap: 1.25rem;
+    background: rgba(3, 3, 3, .84);
+    border-right-color: rgba(255, 255, 255, .1);
+    backdrop-filter: blur(16px);
+  }
+  .content { padding: 1.8rem 2.15rem; }
+  .sb-label { letter-spacing: .16em; color: #797979; }
+  .sb-divider { background: linear-gradient(90deg, transparent, var(--border) 12%, var(--border) 88%, transparent); }
+  .status-bar, .file-badge {
+    border-radius: 11px;
+    background: rgba(14, 14, 14, .92);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .upload-zone {
+    border: 1px dashed rgba(255, 255, 255, .22);
+    border-radius: 14px;
+    padding: 1.75rem 1rem;
+    background: linear-gradient(145deg, rgba(18, 18, 18, .78), rgba(5, 5, 5, .72));
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: rgba(255, 255, 255, .48);
+    background: linear-gradient(145deg, rgba(32, 32, 32, .85), rgba(9, 9, 9, .84));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 14px 28px rgba(0,0,0,.35);
+  }
+  .upload-zone .uz-icon { filter: grayscale(1) drop-shadow(0 7px 14px rgba(255,255,255,.1)); }
+  .upload-zone .uz-label b { color: var(--blue-l); }
+  .kpi-grid { gap: 14px; }
+  .kpi-card, .chart-card, .table-card {
+    background: linear-gradient(145deg, rgba(15, 15, 15, .96), rgba(4, 4, 4, .94));
+    border-color: rgba(255, 255, 255, .11);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .kpi-card { border-radius: 15px; padding: 1.2rem 1.25rem; }
+  .kpi-card:hover {
+    border-color: rgba(255, 255, 255, .27);
+    box-shadow: 0 18px 34px rgba(0,0,0,.48), 0 0 0 1px rgba(255,255,255,.045);
+  }
+  .kpi-card::before { height: 2px; opacity: .92; box-shadow: 0 0 18px currentColor; }
+  .kpi-label { color: #898989; letter-spacing: .13em; }
+  .kpi-value { font-size: 2.1rem; letter-spacing: -0.05em; }
+  .section-hdr { margin-top: 1.75rem; margin-bottom: 1.05rem; }
+  .section-hdr h2 { letter-spacing: -.025em; font-size: 1.06rem; font-weight: 600; }
+  .section-hdr .sh-line { background: linear-gradient(90deg, var(--border), transparent); }
+  .section-hdr .sh-tag {
+    padding: 4px 11px;
+    border-color: rgba(255, 255, 255, .16);
+    background: rgba(255,255,255,.045);
+  }
+  .chart-card { border-radius: 16px; padding: 1.35rem; }
+  .chart-title { color: #9a9a9a; font-size: .73rem; letter-spacing: .14em; }
+  .table-card { border-radius: 15px; }
+  thead tr { background: linear-gradient(90deg, rgba(38, 38, 38, .98), rgba(16, 16, 16, .98)); }
+  thead th { padding: 13px 14px; letter-spacing: .12em; font-weight: 600; }
+  tbody td { padding: 12px 14px; }
+  tbody tr:nth-child(even) { background: rgba(255, 255, 255, .025); }
+  tbody tr:hover { background: rgba(255, 255, 255, .065); }
+  #welcomeState {
+    min-height: calc(100vh - 130px);
+    margin: 0 auto;
+    max-width: 700px;
+  }
+  .welcome-graphic {
+    width: 112px;
+    height: 112px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(35, 35, 35, .9), rgba(4, 4, 4, .9));
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .welcome-title { font-size: 1.75rem; letter-spacing: -.045em; }
+  .welcome-sub { color: #a0a0a0; max-width: 500px; }
+  .step-list { gap: 2.8rem; margin-top: 1.35rem; }
+  .step-num {
+    background: rgba(19, 19, 19, .95);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: var(--blue-l);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .attention-card {
+    background: linear-gradient(145deg, rgba(255,96,114,.095), rgba(15,19,29,.86));
+    border-color: rgba(255,96,114,.2);
+    border-radius: 13px;
+    box-shadow: var(--shadow-sm);
+  }
+  #toast {
+    background: rgba(10, 10, 10, .96);
+    border-color: rgba(255,255,255,.16);
+    border-radius: 12px;
+    backdrop-filter: blur(18px);
+  }
+  #jiraModal {
+    backdrop-filter: blur(9px);
+    background: rgba(0, 0, 0, .8) !important;
+  }
+  #jiraModal > div {
+    background: linear-gradient(145deg, rgba(18,18,18,.99), rgba(3,3,3,.99)) !important;
+    border-color: rgba(255, 255, 255, .14) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--shadow-lg);
+  }
+  @media (max-width: 1120px) {
+    .topbar { height: auto; min-height: 72px; flex-wrap: wrap; gap: 14px; padding: 14px 1.25rem; }
+    .topbar-right { flex-wrap: wrap; }
+    .main { min-height: calc(100vh - 92px); }
+    .content { padding: 1.35rem; }
+  }
+  @media (max-width: 760px) {
+    .main { display: block; }
+    .sidebar { width: 100%; min-width: 0; border-right: 0; border-bottom: 1px solid var(--border); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .step-list { gap: 1.25rem; }
+  }
+  .filter-panel { display: none; flex-direction: column; gap: 10px; }
+  .filter-panel.show { display: flex; }
+  .filter-field { display: flex; flex-direction: column; gap: 5px; }
+  .filter-field label {
+    color: var(--grey);
+    font-size: .64rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .filter-select {
+    width: 100%;
+    height: 37px;
+    color: var(--light);
+    background: rgba(12,12,12,.96);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: var(--sans);
+    font-size: .76rem;
+    padding: 0 9px;
+    outline: none;
+  }
+  .filter-select:focus { border-color: rgba(255,255,255,.36); }
+  .filter-actions { display: flex; gap: 7px; padding-top: 3px; }
+  .filter-actions .btn { flex: 1; justify-content: center; min-height: 34px; padding: 7px 8px; font-size: .72rem; }
+  .filter-result { color: var(--grey); font-size: .68rem; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <div class="logo-text">Jira Sprint Intelligence</div>
+      <div class="logo-sub">AI-Powered Performance Automation</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">
+      <span class="icon">📂</span> Upload Excel / CSV
+    </button>
+    <button class="btn btn-primary" id="btnGenerate" onclick="generateDashboard()" disabled>
+      <span class="icon">⚡</span> Generate Dashboard
+    </button>
+    <button class="btn btn-green" id="btnDownloadPDF" onclick="downloadPDF()" disabled>
+      <span class="icon">📄</span> Download Sprint Performance PDF
+    </button>
+    <button class="btn btn-cyan" id="btnDownloadXLSX" onclick="downloadExcel()" disabled>
+      <span class="icon">📊</span> Download Excel
+    </button>
+    <button class="btn btn-outline" onclick="showJiraModal()" title="Future: Jira API Integration">
+      <span class="icon">🔌</span> Jira API
+    </button>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="onFileSelected(event)"/>
+
+<div class="main">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Status</div>
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Ready — upload a file to begin</span>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-label">File</div>
+      <div class="upload-zone" id="uploadZone"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)">
+        <div class="uz-icon">📁</div>
+        <div class="uz-label">Drop file here or <b>click to browse</b><br/>Excel (.xlsx, .xls) or CSV</div>
+      </div>
+      <div class="file-badge" id="fileBadge">
+        <span>📎</span>
+        <span class="fb-name" id="fileName">—</span>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-label">Performance Threshold</div>
+      <div class="filter-field">
+        <label for="thresholdInput">Target utilization %</label>
+        <input class="filter-select" id="thresholdInput" type="number" min="0" max="100" step="1" value="80" onchange="onThresholdChanged()"/>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section filter-panel" id="filterPanel">
+      <div class="sb-label">Filters</div>
+      <div class="filter-field">
+        <label for="filterTeam">Team</label>
+        <select class="filter-select" id="filterTeam" onchange="applyFilters()"><option value="">All Teams</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterEmployee">Employee</label>
+        <select class="filter-select" id="filterEmployee" onchange="applyFilters()"><option value="">All Employees</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterProject">Project</label>
+        <select class="filter-select" id="filterProject" onchange="applyFilters()"><option value="">All Projects</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterEpic">Epic</label>
+        <select class="filter-select" id="filterEpic" onchange="applyFilters()"><option value="">All Epics</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterStatus">Status</label>
+        <select class="filter-select" id="filterStatus" onchange="applyFilters()"><option value="">All Statuses</option></select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+        <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="filter-result" id="filterResult">Showing all uploaded tickets</div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-label">Quick Stats</div>
+      <div id="quickStats" style="font-size:0.75rem; color:var(--grey); line-height:1.8;">
+        Upload a file to see stats
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-label">Detected Columns</div>
+      <div class="col-chips" id="colChips">
+        <span style="font-size:0.7rem; color:var(--grey)">—</span>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-label">Output Files</div>
+      <div class="output-info" id="outputInfo">
+        Files saved to:<br/><b id="outputDir">—</b>
+      </div>
+      <div style="font-size:0.7rem; color:var(--grey); line-height:1.6;" id="outputHint">
+        Click <b style="color:var(--blue)">Generate Dashboard</b> to create report files
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="content">
+    <div class="alert alert-error" id="alertBox"></div>
+    <div class="alert alert-warning" id="warningBox"></div>
+
+    <!-- Welcome -->
+    <div id="welcomeState">
+      <div class="welcome-graphic">📈</div>
+      <div class="welcome-title">AI-Powered Jira Sprint Performance Automation</div>
+      <div class="welcome-sub">Transform Jira exports into executive-ready delivery insight, team performance visibility, and downloadable reports.</div>
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Upload Jira Excel / CSV export</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Click Generate Dashboard</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Download PDF or Excel report</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardState">
+      <!-- KPI Cards -->
+      <div class="section-hdr">
+        <h2>Key Performance Indicators</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="kpiTimestamp">—</div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- Team summary -->
+      <div class="section-hdr">
+        <h2>Team-wise Summary</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="teamCount">-</div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="teamTable">
+            <thead><tr>
+              <th>Team</th><th>Total Tickets</th><th>Completed</th>
+              <th>In Progress</th><th>Pending</th><th>Story Points</th><th>Completion %</th>
+            </tr></thead>
+            <tbody id="teamTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Project summary -->
+      <div class="section-hdr">
+        <h2>Project-wise Summary</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="projectCount">-</div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="projectTable">
+            <thead><tr>
+              <th>Project Name</th><th>Total Tickets</th><th>Completed</th>
+              <th>In Progress</th><th>Pending</th><th>Completion %</th>
+            </tr></thead>
+            <tbody id="projectTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="section-hdr">
+        <h2>Performance Overview</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag">Charts</div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Ticket Status Distribution</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Priority Breakdown</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="priorityChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card wide">
+          <div class="chart-title">Developer Utilization (%)</div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="devUtilChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Epic breakdown -->
+      <div class="section-hdr">
+        <h2>Epic-Wise Analysis</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="epicCount">—</div>
+      </div>
+      <div class="charts-grid" style="grid-template-columns:1fr;">
+        <div class="chart-card">
+          <div class="chart-title">Epic Completion (Completed vs Pending)</div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="epicChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="epicTable">
+            <thead><tr>
+              <th>Epic</th><th>Total</th><th>Completed</th>
+              <th>In Progress</th><th>Pending</th><th>Completion %</th>
+            </tr></thead>
+            <tbody id="epicTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sprint trend -->
+      <div class="section-hdr" id="sprintSection">
+        <h2>Sprint Trend</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag">Velocity</div>
+      </div>
+      <div class="charts-grid" style="grid-template-columns:1fr;">
+        <div class="chart-card">
+          <div class="chart-title">Sprint Velocity (Story Points Completed)</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="sprintChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Developer table -->
+      <div class="section-hdr">
+        <h2>Developer Performance</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="devCount">—</div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="devTable">
+            <thead><tr>
+              <th>Developer</th><th>Manager</th><th>Total</th>
+              <th>Completed</th><th>In Progress</th><th>Pending</th>
+              <th>Story Points</th><th>SP Done</th><th>Utilization</th>
+            </tr></thead>
+            <tbody id="devTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Needs Attention -->
+      <div class="section-hdr" id="attnSection">
+        <h2>⚠ Employees Needing Attention</h2>
+        <div class="sh-line"></div>
+        <div class="sh-tag" id="attnCount">—</div>
+      </div>
+      <div class="attention-grid" id="attentionGrid"></div>
+
+      <div style="height:2rem;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Done</span>
+</div>
+
+<!-- Jira API Modal (Future) -->
+<div id="jiraModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center;">
+  <div style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:2rem; max-width:480px; width:90%;">
+    <h3 style="color:var(--white); margin-bottom:0.5rem;">🔌 Jira API Integration</h3>
+    <p style="font-size:0.85rem; color:var(--grey); margin-bottom:1.5rem; line-height:1.6;">
+      This feature is planned for a future release. It will allow automatic ticket fetching via the Jira REST API — no manual export needed.
+    </p>
+    <div style="background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.2); border-radius:8px; padding:1rem; margin-bottom:1.5rem; font-size:0.8rem; color:var(--cyan); line-height:1.8;">
+      Planned features:<br/>
+      ✦ Jira Cloud / Server support<br/>
+      ✦ Project &amp; sprint picker<br/>
+      ✦ Auto-generate Excel + PDF in one click<br/>
+      ✦ Scheduled report generation
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="document.getElementById('jiraModal').style.display='none'">Close</button>
+      <button class="btn btn-primary" disabled>Coming Soon</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let reportData = null;
+let charts = {};
+
+function currentThreshold() {
+  const value = Number(document.getElementById('thresholdInput').value || 80);
+  return Math.max(0, Math.min(100, Number.isFinite(value) ? value : 80));
+}
+
+// ── File handling ──────────────────────────────────────────────────────────
+function onFileSelected(e) {
+  const file = e.target.files[0];
+  if (file) handleFile(file);
+}
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.add('drag-over');
+}
+function onDragLeave() {
+  document.getElementById('uploadZone').classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('fileInput').files; // just for reference
+    handleFile(file);
+  }
+}
+
+function handleFile(file) {
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileBadge').classList.add('show');
+  setStatus('loading', 'Uploading and analysing…');
+  hideAlert();
+  hideWarnings();
+
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('threshold', currentThreshold());
+
+  fetch('/upload', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(resp => {
+      if (resp.error) { showAlert(resp.error); setStatus('error', resp.error); return; }
+      reportData = resp.data;
+      setStatus('ready', `Loaded ${resp.rows} rows — click Generate Dashboard`);
+      document.getElementById('btnGenerate').disabled = false;
+      updateQuickStats(resp.data);
+      renderColChips(resp.cols, resp.mapping_summary || []);
+      setupFilters(resp.filter_options);
+      showWarnings(resp.warnings || []);
+      showToast('✅', `File loaded: ${resp.rows} tickets detected`);
+    })
+    .catch(e => { showAlert('Upload failed: ' + e.message); setStatus('error', 'Upload failed'); });
+}
+
+// ── Dashboard generation ────────────────────────────────────────────────────
+function generateDashboard() {
+  if (!reportData) return;
+  document.getElementById('welcomeState').style.display = 'none';
+  document.getElementById('dashboardState').style.display = 'block';
+
+  renderDashboardView(reportData);
+
+  document.getElementById('btnDownloadPDF').disabled  = false;
+  document.getElementById('btnDownloadXLSX').disabled = false;
+
+  generateReportFiles();
+  showToast('⚡', 'Dashboard generated successfully!');
+}
+
+function renderDashboardView(data) {
+  renderKPIs(data);
+  renderTeamTable(data);
+  renderProjectTable(data);
+  renderCharts(data);
+  renderEpicTable(data);
+  renderDevTable(data);
+  renderAttention(data);
+  updateQuickStats(data);
+}
+
+function generateReportFiles() {
+  fetch('/generate-files', { method: 'POST' })
+    .then(r => r.json())
+    .then(resp => {
+      if (resp.success) {
+        document.getElementById('outputInfo').classList.add('show');
+        document.getElementById('outputDir').textContent = resp.output_dir;
+        document.getElementById('outputHint').style.display = 'none';
+        showToast('📁', 'Report files saved to output directory');
+      }
+    });
+}
+
+// ── KPIs ────────────────────────────────────────────────────────────────────
+function renderKPIs(d) {
+  const ts = new Date().toLocaleTimeString();
+  document.getElementById('kpiTimestamp').textContent = ts;
+  const grid = document.getElementById('kpiGrid');
+  const cards = [
+    { label:'Total Tickets',    value: d.total,                     sub: 'across all sprints',  cls:'blue'  },
+    { label:'Completed',        value: d.completed,                 sub: `${d.completion_rate}% done`, cls:'green' },
+    { label:'In Progress',      value: d.in_progress,               sub: 'active tickets',      cls:'amber' },
+    { label:'Pending',          value: d.pending,                   sub: 'not started',         cls:'red'   },
+    { label:'Story Points',     value: d.total_story_points.toFixed(0), sub: 'total estimated', cls:'cyan'  },
+    { label:'SP Delivered',     value: d.completed_story_points.toFixed(0), sub: 'points done', cls:'green' },
+    { label:'Avg Utilization',  value: d.team_avg_utilization+'%',  sub: 'team average',        cls:'cyan'  },
+    { label:'Top Performers',   value: d.top_performers.length,     sub: `util ≥ ${d.threshold}%`, cls:'green' },
+  ];
+  grid.innerHTML = cards.map(c => `
+    <div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ── Charts ──────────────────────────────────────────────────────────────────
+const CHART_COLORS = ['#2563EB','#10B981','#F59E0B','#EF4444','#06B6D4','#8B5CF6','#EC4899','#14B8A6'];
+const GRID_COLOR = 'rgba(48,54,61,0.8)';
+const TICK_COLOR = '#8B949E';
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#8B949E', font: { size: 11 } } } }
+};
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function renderCharts(d) {
+  // Status pie
+  destroyChart('status');
+  const statusCtx = document.getElementById('statusChart').getContext('2d');
+  const statusLabels = Object.keys(d.status_dist);
+  charts.status = new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+      labels: statusLabels,
+      datasets: [{ data: Object.values(d.status_dist), backgroundColor: CHART_COLORS,
+                   borderColor: '#161B22', borderWidth: 3 }]
+    },
+    options: { ...chartDefaults, cutout: '60%' }
+  });
+
+  // Priority bar
+  destroyChart('priority');
+  const priorCtx = document.getElementById('priorityChart').getContext('2d');
+  charts.priority = new Chart(priorCtx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(d.priority_dist),
+      datasets: [{ label: 'Tickets', data: Object.values(d.priority_dist),
+                   backgroundColor: CHART_COLORS, borderRadius: 4 }]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } },
+        y: { ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } }
+      },
+      plugins: { ...chartDefaults.plugins, legend: { display: false } }
+    }
+  });
+
+  // Dev utilization horizontal bar
+  destroyChart('devUtil');
+  const devCtx = document.getElementById('devUtilChart').getContext('2d');
+  const devs = d.dev_data.slice(0, 12);
+  const utilColors = devs.map(dev =>
+    dev.utilization >= d.threshold ? '#10B981' : dev.utilization >= d.threshold * 0.75 ? '#F59E0B' : '#EF4444'
+  );
+  charts.devUtil = new Chart(devCtx, {
+    type: 'bar',
+    data: {
+      labels: devs.map(d => d.developer),
+      datasets: [
+        { label: 'Utilization %', data: devs.map(d => d.utilization),
+          backgroundColor: utilColors, borderRadius: 4 },
+        { label: `Target (${d.threshold}%)`, data: devs.map(() => d.threshold),
+          type: 'line', borderColor: '#2563EB', borderDash: [5,3],
+          borderWidth: 2, pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      indexAxis: 'y',
+      scales: {
+        x: { min: 0, max: 100, ticks: { color: TICK_COLOR, callback: v => v+'%' }, grid: { color: GRID_COLOR } },
+        y: { ticks: { color: TICK_COLOR } }
+      }
+    }
+  });
+
+  // Epic chart
+  destroyChart('epic');
+  const epicCtx = document.getElementById('epicChart').getContext('2d');
+  const topEpics = d.epic_data.slice(0, 10);
+  charts.epic = new Chart(epicCtx, {
+    type: 'bar',
+    data: {
+      labels: topEpics.map(e => e.epic.length > 20 ? e.epic.slice(0,18)+'…' : e.epic),
+      datasets: [
+        { label: 'Completed', data: topEpics.map(e => e.completed), backgroundColor: '#10B981', borderRadius: 4 },
+        { label: 'In Progress', data: topEpics.map(e => e.in_progress), backgroundColor: '#F59E0B', borderRadius: 4 },
+        { label: 'Pending',    data: topEpics.map(e => e.pending),    backgroundColor: '#EF4444', borderRadius: 4 },
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { stacked: true, ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } },
+        y: { stacked: true, ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } }
+      }
+    }
+  });
+
+  // Sprint velocity
+  destroyChart('sprint');
+  const sprintCtx = document.getElementById('sprintChart').getContext('2d');
+  const sprints = d.sprint_data;
+  document.getElementById('sprintSection').style.display = sprints.length ? 'flex' : 'none';
+  if (sprints.length) {
+    charts.sprint = new Chart(sprintCtx, {
+      type: 'line',
+      data: {
+        labels: sprints.map(s => s.sprint.length > 18 ? s.sprint.slice(0,16)+'…' : s.sprint),
+        datasets: [
+          { label: 'Velocity (SP)', data: sprints.map(s => s.velocity),
+            borderColor: '#06B6D4', backgroundColor: 'rgba(6,182,212,0.12)',
+            tension: 0.4, fill: true, pointBackgroundColor: '#06B6D4', pointRadius: 5 },
+          { label: 'Tickets Completed', data: sprints.map(s => s.completed),
+            borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)',
+            tension: 0.4, fill: false, borderDash:[4,3], pointRadius: 4 }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          x: { ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } },
+          y: { ticks: { color: TICK_COLOR }, grid: { color: GRID_COLOR } }
+        }
+      }
+    });
+  }
+  document.getElementById('epicCount').textContent = d.epic_data.length + ' epics';
+}
+
+// ── Epic table ───────────────────────────────────────────────────────────────
+function renderEpicTable(d) {
+  const tbody = document.getElementById('epicTbody');
+  tbody.innerHTML = d.epic_data.map(e => {
+    const pct = e.completion_pct;
+    const cls = pct >= 80 ? 'util-high' : pct >= 50 ? 'util-medium' : 'util-low';
+    return `<tr>
+      <td>${e.epic}</td>
+      <td>${e.total}</td>
+      <td><span class="tag tag-done">${e.completed}</span></td>
+      <td><span class="tag tag-prog">${e.in_progress}</span></td>
+      <td><span class="tag tag-pend">${e.pending}</span></td>
+      <td><span class="util-badge ${cls}">${pct}%</span>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%; background:${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'}"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Team summary table ──────────────────────────────────────────────────────
+function renderTeamTable(d) {
+  document.getElementById('teamCount').textContent = d.team_data.length + ' teams';
+  const tbody = document.getElementById('teamTbody');
+  tbody.innerHTML = d.team_data.map(team => {
+    const pct = team.completion_pct;
+    const cls = pct >= 80 ? 'util-high' : pct >= 50 ? 'util-medium' : 'util-low';
+    return `<tr>
+      <td style="font-weight:600">${team.team}</td>
+      <td>${team.total}</td>
+      <td><span class="tag tag-done">${team.completed}</span></td>
+      <td><span class="tag tag-prog">${team.in_progress}</span></td>
+      <td><span class="tag tag-pend">${team.pending}</span></td>
+      <td style="font-family:var(--mono)">${team.story_points.toFixed(0)}</td>
+      <td><span class="util-badge ${cls}">${pct}%</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:var(--grey)">No tickets match the selected filters.</td></tr>';
+}
+
+// ── Project summary table ───────────────────────────────────────────────────
+function renderProjectTable(d) {
+  document.getElementById('projectCount').textContent = d.project_data.length + ' projects';
+  const tbody = document.getElementById('projectTbody');
+  tbody.innerHTML = d.project_data.map(project => {
+    const pct = project.completion_pct;
+    const cls = pct >= 80 ? 'util-high' : pct >= 50 ? 'util-medium' : 'util-low';
+    return `<tr>
+      <td style="font-weight:600">${project.project}</td>
+      <td>${project.total}</td>
+      <td><span class="tag tag-done">${project.completed}</span></td>
+      <td><span class="tag tag-prog">${project.in_progress}</span></td>
+      <td><span class="tag tag-pend">${project.pending}</span></td>
+      <td><span class="util-badge ${cls}">${pct}%</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="color:var(--grey)">No tickets match the selected filters.</td></tr>';
+}
+
+// ── Developer table ──────────────────────────────────────────────────────────
+function renderDevTable(d) {
+  document.getElementById('devCount').textContent = d.dev_data.length + ' developers';
+  const tbody = document.getElementById('devTbody');
+  tbody.innerHTML = d.dev_data.map(dev => {
+    const u = dev.utilization;
+    const cls = u >= 80 ? 'util-high' : u >= 60 ? 'util-medium' : 'util-low';
+    return `<tr>
+      <td style="font-weight:600">${dev.developer}</td>
+      <td style="color:var(--grey)">${dev.manager}</td>
+      <td>${dev.total}</td>
+      <td><span class="tag tag-done">${dev.completed}</span></td>
+      <td><span class="tag tag-prog">${dev.in_progress}</span></td>
+      <td><span class="tag tag-pend">${dev.pending}</span></td>
+      <td style="font-family:var(--mono)">${dev.story_points.toFixed(0)}</td>
+      <td style="font-family:var(--mono);color:var(--green)">${dev.sp_completed.toFixed(0)}</td>
+      <td>
+        <span class="util-badge ${cls}">${u}%</span>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${u}%; background:${u>=80?'var(--green)':u>=60?'var(--amber)':'var(--red)'}"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Attention grid ───────────────────────────────────────────────────────────
+function renderAttention(d) {
+  document.getElementById('attnCount').textContent = d.needs_attention.length + ' developers';
+  const grid = document.getElementById('attentionGrid');
+  if (!d.total) {
+    grid.innerHTML = `<div style="color:var(--grey);font-size:0.85rem;grid-column:1/-1;">
+      No tickets match the selected filters.
+    </div>`;
+    return;
+  }
+  if (!d.needs_attention.length) {
+    grid.innerHTML = `<div style="color:var(--green);font-size:0.85rem;grid-column:1/-1;">
+      🎉 All team members are above the utilization threshold!
+    </div>`;
+    return;
+  }
+  grid.innerHTML = d.needs_attention.map(na => `
+    <div class="attention-card">
+      <div class="ac-name">${na.developer}</div>
+      <div class="ac-util">${na.utilization}%</div>
+      <div class="ac-sub">${na.completed}/${na.total} tickets completed</div>
+      <div class="ac-sub" style="margin-top:4px; color:var(--grey)">
+        ${na.total < 5 ? 'Low workload — assign more tasks' : 'Review blockers or task clarity'}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Sidebar helpers ──────────────────────────────────────────────────────────
+function updateQuickStats(d) {
+  document.getElementById('quickStats').innerHTML = `
+    <div>Total: <b style="color:var(--blue-l)">${d.total}</b></div>
+    <div>Done: <b style="color:var(--green)">${d.completed} (${d.completion_rate}%)</b></div>
+    <div>In Progress: <b style="color:var(--amber)">${d.in_progress}</b></div>
+    <div>Pending: <b style="color:var(--red)">${d.pending}</b></div>
+    <div>Team Util: <b style="color:var(--cyan)">${d.team_avg_utilization}%</b></div>
+    <div>Teams: <b style="color:var(--light)">${d.team_data.length}</b></div>
+    <div>Projects: <b style="color:var(--light)">${d.project_data.length}</b></div>
+    <div>Epics: <b style="color:var(--light)">${d.epic_data.length}</b></div>
+    <div>Developers: <b style="color:var(--light)">${d.dev_data.length}</b></div>
+  `;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function renderColChips(cols, summary) {
+  if (summary.length) {
+    document.getElementById('colChips').innerHTML = summary.map(item => `
+      <span class="col-chip ${item.mapped ? 'mapped' : ''}">
+        Detected ${escapeHtml(item.label)} column: ${escapeHtml(item.detected)}
+      </span>
+    `).join('');
+    return;
+  }
+  document.getElementById('colChips').innerHTML = cols.slice(0, 18)
+    .map(c => `<span class="col-chip">${escapeHtml(c)}</span>`)
+    .join('') + (cols.length > 18 ? `<span class="col-chip">+${cols.length-18}</span>` : '');
+}
+
+// ── Filters ──────────────────────────────────────────────────────────────────
+function setupFilters(options) {
+  const filterDefinitions = [
+    ['filterTeam', options.teams, 'All Teams'],
+    ['filterEmployee', options.employees, 'All Employees'],
+    ['filterProject', options.projects, 'All Projects'],
+    ['filterEpic', options.epics, 'All Epics'],
+    ['filterStatus', options.statuses, 'All Statuses'],
+  ];
+  filterDefinitions.forEach(([id, values, allLabel]) => {
+    const select = document.getElementById(id);
+    select.innerHTML = `<option value="">${allLabel}</option>` +
+      values.map(value => `<option value="${value}">${value}</option>`).join('');
+  });
+  document.getElementById('filterPanel').classList.add('show');
+  document.getElementById('filterResult').textContent = 'Showing all uploaded tickets';
+}
+
+function selectedFilters() {
+  return {
+    team: document.getElementById('filterTeam').value,
+    employee: document.getElementById('filterEmployee').value,
+    project: document.getElementById('filterProject').value,
+    epic: document.getElementById('filterEpic').value,
+    status: document.getElementById('filterStatus').value,
+    threshold: currentThreshold(),
+  };
+}
+
+function onThresholdChanged() {
+  document.getElementById('thresholdInput').value = currentThreshold();
+  if (reportData) applyFilters();
+}
+
+function applyFilters() {
+  setStatus('loading', 'Applying dashboard filters...');
+  fetch('/filter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(selectedFilters())
+  })
+    .then(r => r.json())
+    .then(resp => {
+      if (resp.error) { showAlert(resp.error); setStatus('error', resp.error); return; }
+      hideAlert();
+      reportData = resp.data;
+      document.getElementById('filterResult').textContent = `Showing ${resp.rows} matching tickets`;
+      setStatus('ready', `Filtered view: ${resp.rows} tickets`);
+      updateQuickStats(reportData);
+      if (document.getElementById('dashboardState').style.display === 'block') {
+        renderDashboardView(reportData);
+        generateReportFiles();
+      }
+      showToast('🔎', `${resp.rows} tickets match the selected filters`);
+    })
+    .catch(e => { showAlert('Filter failed: ' + e.message); setStatus('error', 'Filter failed'); });
+}
+
+function resetFilters() {
+  ['filterTeam', 'filterEmployee', 'filterProject', 'filterEpic', 'filterStatus']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  applyFilters();
+}
+
+// ── Downloads ────────────────────────────────────────────────────────────────
+function downloadPDF() {
+  showToast('📄', 'Generating PDF report…');
+  window.location.href = '/download-pdf';
+}
+function downloadExcel() {
+  showToast('📊', 'Generating Excel report…');
+  window.location.href = '/download-excel';
+}
+
+// ── UI helpers ───────────────────────────────────────────────────────────────
+function setStatus(type, msg) {
+  const dot  = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  dot.className = 'status-dot ' + type;
+  text.textContent = msg;
+}
+function showAlert(msg) {
+  const el = document.getElementById('alertBox');
+  el.textContent = msg;
+  el.className = 'alert alert-error show';
+}
+function hideAlert() {
+  document.getElementById('alertBox').className = 'alert alert-error';
+}
+function showWarnings(warnings) {
+  const el = document.getElementById('warningBox');
+  if (!warnings.length) { hideWarnings(); return; }
+  el.innerHTML = '<b>Column mapping notice:</b><br>' + warnings.join('<br>');
+  el.className = 'alert alert-warning show';
+}
+function hideWarnings() {
+  document.getElementById('warningBox').className = 'alert alert-warning';
+}
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent  = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+function showJiraModal() {
+  document.getElementById('jiraModal').style.display = 'flex';
+}
+</script>
+</body>
+</html>
